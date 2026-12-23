@@ -1,0 +1,13 @@
+
+{
+  "name": "THỜI KHÓA BIỂU KIWI - JERRY",
+  "short_name": "THỜI KHÓA BIỂU",
+  "description": "Lịch học của KIWI và JERRY",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101827",
+  "theme_color": "#101827",
+  "lang": "vi"
+}
