@@ -424,6 +424,17 @@ setInterval(async () => {
   }
 }, 15000);
 
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", async () => {
+    try {
+      const registration = await navigator.serviceWorker.register("./sw.js");
+      console.log("Service Worker đã đăng ký:", registration.scope);
+    } catch (error) {
+      console.error("Lỗi đăng ký Service Worker:", error);
+    }
+  });
+}
+
 startApp();
 </script>
 </body>
