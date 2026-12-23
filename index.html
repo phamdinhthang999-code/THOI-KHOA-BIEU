@@ -3,267 +3,422 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101827">
 <title>THỜI KHÓA BIỂU</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101827;color:#f8fafc;font-family:Arial,sans-serif;padding:18px}
-header{display:flex;justify-content:space-between;align-items:center;margin:12px 0 22px}
-h1{font-size:25px;margin:0}
-.sub{color:#94a3b8;font-size:13px;margin-top:7px}
-.logo{font-size:35px}
-.tabs{display:flex;gap:10px;margin-bottom:18px}
-.tab{flex:1;border:1px solid #334155;background:#1e293b;color:white;padding:14px 5px;border-radius:12px;font-weight:bold}
-.tab.active{background:#2563eb;border-color:#2563eb}
-.panel{background:#1e293b;padding:16px;border-radius:16px;margin-bottom:16px}
-.panel h2{font-size:17px;margin:0 0 15px}
-.day{color:#93c5fd;font-weight:bold;margin:20px 0 10px}
-.lesson{background:#26364d;border-left:4px solid #3b82f6;padding:13px;border-radius:10px;margin-bottom:10px}
-.lesson.jerry{border-left-color:#14b8a6}
-.lesson strong{font-size:16px}
-.lesson p{font-size:13px;color:#cbd5e1;margin:7px 0;line-height:1.5}
+body{margin:0;background:#101827;color:#edf2fa;font-family:Arial,sans-serif;padding:18px}
+.app{max-width:850px;margin:auto}
+header{text-align:center;padding:20px 0}
+h1{font-size:25px;letter-spacing:2px;margin:5px}
+.sub{color:#91a1b8;font-size:13px}
+.status{font-size:13px;padding:10px;background:#1b293b;border-radius:9px;margin:12px 0;color:#f5c76a}
+.tabs{display:flex;gap:8px;margin:16px 0}
+.tab{flex:1;padding:12px;border:1px solid #34445b;border-radius:9px;background:#1b293b;color:#dce7f7;font-weight:bold}
+.tab.active{background:#2563eb;border-color:#2563eb;color:white}
+.panel{background:#1b293b;padding:17px;border-radius:13px;margin:14px 0}
+h2{font-size:17px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:1/-1}
+label{font-size:12px;color:#aebdd0}
+input,select,textarea{width:100%;padding:11px;border-radius:8px;border:1px solid #40516b;background:#101827;color:white;font-size:15px}
+textarea{min-height:65px;resize:vertical}
+button{cursor:pointer}
+.primary{width:100%;padding:13px;border:0;border-radius:9px;background:#2563eb;color:white;font-weight:bold;margin-top:14px}
+.secondary{padding:9px 12px;border:1px solid #52647e;border-radius:8px;background:#26364c;color:white}
+.danger{background:#542d38;border-color:#874253}
+.lesson{padding:14px;background:#26364c;border-radius:10px;margin:10px 0;border-left:4px solid #3b82f6}
+.lesson h3{margin:0 0 8px;font-size:16px}
+.lesson p{margin:5px 0;color:#c2cfe0;font-size:13px;line-height:1.5;white-space:pre-wrap}
 .actions{display:flex;gap:8px;margin-top:10px}
-button{cursor:pointer;border:0;border-radius:9px;padding:10px;color:white;background:#334155}
-.edit{background:#2563eb}
-.del{background:#991b1b}
-.add{background:#16a34a;width:100%;padding:15px;font-weight:bold;font-size:15px}
-label{display:block;font-size:13px;color:#cbd5e1;margin:12px 0 6px}
-input,select,textarea{width:100%;padding:12px;border-radius:9px;border:1px solid #475569;background:#0f172a;color:white;font-size:15px}
-textarea{min-height:65px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.save{background:#2563eb;width:100%;padding:14px;font-weight:bold;margin-top:18px}
-.cancel{width:100%;margin-top:8px}
-.empty{text-align:center;color:#94a3b8;padding:20px}
-.hidden{display:none}
-footer{text-align:center;color:#64748b;font-size:12px;margin:25px 0}
+.actions button{flex:1}
+.empty{text-align:center;color:#91a1b8;padding:25px}
+.hidden{display:none!important}
+.small{font-size:12px;color:#91a1b8}
+#login{max-width:450px;margin:50px auto}
+@media(max-width:520px){body{padding:12px}.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.tabs button{font-size:12px;padding:10px}}
 </style>
 </head>
 <body>
+<div class="app">
+
 <header>
- <div>
-  <h1>THỜI KHÓA BIỂU</h1>
-  <div class="sub">LỊCH HỌC CỦA KIWI & JERRY</div>
- </div>
- <div class="logo">🎓</div>
+<h1>THỜI KHÓA BIỂU</h1>
+<div class="sub">LỊCH HỌC CỦA KIWI & JERRY</div>
 </header>
 
+<div id="login" class="panel">
+<h2>KẾT NỐI THỜI KHÓA BIỂU</h2>
+<p class="small">Nhập mật khẩu gia đình đã tạo trong Cloudflare để truy cập dữ liệu chung.</p>
+<div class="field">
+<label>MẬT KHẨU GIA ĐÌNH</label>
+<input id="password" type="password" placeholder="Nhập mật khẩu">
+</div>
+<button class="primary" onclick="login()">ĐĂNG NHẬP</button>
+<p id="loginError" class="small"></p>
+</div>
+
+<div id="main" class="hidden">
+<div id="status" class="status">Đang kết nối...</div>
+
 <div class="tabs">
- <button class="tab active" onclick="choose('ALL',this)">CẢ HAI</button>
- <button class="tab" onclick="choose('KIWI',this)">KIWI</button>
- <button class="tab" onclick="choose('JERRY',this)">JERRY</button>
+<button class="tab active" data-filter="ALL" onclick="setFilter('ALL')">CẢ HAI</button>
+<button class="tab" data-filter="KIWI" onclick="setFilter('KIWI')">KIWI</button>
+<button class="tab" data-filter="JERRY" onclick="setFilter('JERRY')">JERRY</button>
 </div>
 
 <div class="panel">
- <h2>📅 LỊCH HỌC TRONG TUẦN</h2>
- <div id="schedule"></div>
+<h2 id="formTitle">THÊM LỊCH HỌC</h2>
+<form id="lessonForm">
+<input type="hidden" id="editId">
+<div class="grid">
+
+<div class="field">
+<label>HỌC SINH</label>
+<select id="child" required>
+<option value="KIWI">KIWI</option>
+<option value="JERRY">JERRY</option>
+</select>
 </div>
 
-<button class="add" onclick="newLesson()">＋ THÊM LỊCH HỌC</button>
-
-<div class="panel hidden" id="editor" style="margin-top:18px">
- <h2 id="formTitle">THÊM BUỔI HỌC</h2>
- <input type="hidden" id="lessonId">
-
- <label>Học sinh</label>
- <select id="child">
-  <option>KIWI</option>
-  <option>JERRY</option>
- </select>
-
- <label>Môn học</label>
- <input id="subject" placeholder="Ví dụ: Toán, Tiếng Anh...">
-
- <label>Ngày học</label>
- <select id="day">
-  <option value="1">Thứ Hai</option>
-  <option value="2">Thứ Ba</option>
-  <option value="3">Thứ Tư</option>
-  <option value="4">Thứ Năm</option>
-  <option value="5">Thứ Sáu</option>
-  <option value="6">Thứ Bảy</option>
-  <option value="0">Chủ Nhật</option>
- </select>
-
- <div class="grid">
-  <div>
-   <label>Giờ bắt đầu</label>
-   <input type="time" id="start" value="17:00">
-  </div>
-  <div>
-   <label>Giờ kết thúc</label>
-   <input type="time" id="end" value="18:30">
-  </div>
- </div>
-
- <label>👩‍🏫 Tên thầy/cô dạy</label>
- <input id="teacher" placeholder="Ví dụ: Cô Lan">
-
- <label>📍 Địa điểm học</label>
- <input id="place" placeholder="Ví dụ: Trung tâm ABC">
-
- <label>📝 Ghi chú</label>
- <textarea id="note" placeholder="Bài tập, sách vở cần mang..."></textarea>
-
- <label>Nhắc trước giờ học</label>
- <select id="remind">
-  <option value="15">15 phút</option>
-  <option value="30" selected>30 phút</option>
-  <option value="60">60 phút</option>
-  <option value="0">Không nhắc</option>
- </select>
-
- <button class="save" onclick="saveLesson()">LƯU LỊCH HỌC</button>
- <button class="cancel" onclick="closeEditor()">HỦY</button>
+<div class="field">
+<label>MÔN HỌC</label>
+<input id="subject" required placeholder="Ví dụ: Toán, Anh văn">
 </div>
 
-<footer>THỜI KHÓA BIỂU · FAMILY EDITION<br>Giờ Việt Nam GMT+7</footer>
+<div class="field">
+<label>THỨ</label>
+<select id="weekday" required>
+<option value="1">Thứ 2</option>
+<option value="2">Thứ 3</option>
+<option value="3">Thứ 4</option>
+<option value="4">Thứ 5</option>
+<option value="5">Thứ 6</option>
+<option value="6">Thứ 7</option>
+<option value="0">Chủ nhật</option>
+</select>
+</div>
+
+<div class="field">
+<label>GIÁO VIÊN</label>
+<input id="teacher" placeholder="Tên giáo viên">
+</div>
+
+<div class="field">
+<label>GIỜ BẮT ĐẦU</label>
+<input id="start" type="time" required>
+</div>
+
+<div class="field">
+<label>GIỜ KẾT THÚC</label>
+<input id="end" type="time" required>
+</div>
+
+<div class="field">
+<label>ĐỊA ĐIỂM HỌC</label>
+<input id="location" placeholder="Địa chỉ hoặc tên trung tâm">
+</div>
+
+<div class="field">
+<label>NHẮC TRƯỚC (PHÚT)</label>
+<select id="remind">
+<option value="0">Không nhắc</option>
+<option value="5">5 phút</option>
+<option value="10">10 phút</option>
+<option value="15" selected>15 phút</option>
+<option value="30">30 phút</option>
+<option value="60">60 phút</option>
+</select>
+</div>
+
+<div class="field full">
+<label>GHI CHÚ</label>
+<textarea id="notes" placeholder="Thông tin bổ sung..."></textarea>
+</div>
+</div>
+
+<button class="primary" type="submit">LƯU LỊCH HỌC</button>
+<button class="secondary hidden" type="button" id="cancelEdit" onclick="resetForm()">HỦY SỬA</button>
+</form>
+</div>
+
+<div class="panel">
+<h2>DANH SÁCH LỊCH HỌC</h2>
+<div id="lessons"></div>
+</div>
+
+<div class="small" style="text-align:center;padding:15px">
+Dữ liệu đồng bộ qua Cloudflare · Giờ Việt Nam (GMT+7)
+<br><br>
+<button class="secondary" onclick="syncNow()">ĐỒNG BỘ NGAY</button>
+<button class="secondary" onclick="logout()">ĐĂNG XUẤT</button>
+</div>
+</div>
+</div>
 
 <script>
-const KEY="thoikhoabieu_v1";
-const days=["Chủ Nhật","Thứ Hai","Thứ Ba","Thứ Tư","Thứ Năm","Thứ Sáu","Thứ Bảy"];
-let lessons=[];
-let current="ALL";
+const API = "https://thoi-khoa-bieu.phamdinhthang999.workers.dev/";
+const LOCAL_KEY = "thoikhoabieu_v1";
+const PASS_KEY = "thoikhoabieu_password";
 
-try{
- lessons=JSON.parse(localStorage.getItem(KEY)||"[]");
- if(!Array.isArray(lessons)) lessons=[];
-}catch(e){lessons=[];}
+let password = "";
+let schedules = [];
+let filter = "ALL";
+let busy = false;
+let editing = false;
 
-function persist(){
- localStorage.setItem(KEY,JSON.stringify(lessons));
- render();
+const $ = id => document.getElementById(id);
+
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
 }
 
-function choose(value,button){
- current=value;
- document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
- button.classList.add("active");
- render();
+function setStatus(message, good=false) {
+  $("status").textContent = message;
+  $("status").style.color = good ? "#68e0a1" : "#f5c76a";
 }
 
-function render(){
- const box=document.getElementById("schedule");
- box.innerHTML="";
- const filtered=lessons.filter(x=>current==="ALL"||x.child===current)
- .sort((a,b)=>Number(a.day)-Number(b.day)||a.start.localeCompare(b.start));
+async function api(method, data) {
+  const response = await fetch(API, {
+    method,
+    headers: {
+      "Authorization": "Bearer " + password,
+      ...(method === "POST" ? {"Content-Type":"application/json"} : {})
+    },
+    ...(method === "POST" ? {body:JSON.stringify(data)} : {})
+  });
 
- if(!filtered.length){
-  box.innerHTML='<div class="empty">Chưa có lịch học.<br>Nhấn THÊM LỊCH HỌC để bắt đầu.</div>';
-  return;
- }
+  const result = await response.json();
+  if (!response.ok || !result.ok) {
+    throw new Error(result.error || "Lỗi kết nối");
+  }
+  return result;
+}
 
- let last="";
- filtered.forEach(x=>{
-  if(last!==x.day){
-   last=x.day;
-   const heading=document.createElement("div");
-   heading.className="day";
-   heading.textContent=days[Number(x.day)];
-   box.appendChild(heading);
+async function login() {
+  const entered = $("password").value.trim();
+  if (!entered) {
+    $("loginError").textContent = "Vui lòng nhập mật khẩu.";
+    return;
   }
 
-  const card=document.createElement("div");
-  card.className="lesson "+(x.child==="JERRY"?"jerry":"");
+  password = entered;
+  $("loginError").textContent = "Đang kiểm tra...";
 
-  const title=document.createElement("strong");
-  title.textContent=x.child+" · "+x.subject;
-  card.appendChild(title);
-
-  const details=document.createElement("p");
-  details.textContent="⏰ "+x.start+" – "+x.end+
-   "\n👩‍🏫 "+(x.teacher||"Chưa nhập")+
-   "\n📍 "+(x.place||"Chưa nhập")+
-   "\n📝 "+(x.note||"Không có ghi chú");
-  details.style.whiteSpace="pre-line";
-  card.appendChild(details);
-
-  const actions=document.createElement("div");
-  actions.className="actions";
-  const edit=document.createElement("button");
-  edit.className="edit";
-  edit.textContent="✏️ Sửa";
-  edit.onclick=()=>editLesson(x.id);
-  const del=document.createElement("button");
-  del.className="del";
-  del.textContent="🗑 Xóa";
-  del.onclick=()=>deleteLesson(x.id);
-  actions.append(edit,del);
-  card.appendChild(actions);
-  box.appendChild(card);
- });
+  try {
+    await loadData(true);
+    localStorage.setItem(PASS_KEY, password);
+    $("login").classList.add("hidden");
+    $("main").classList.remove("hidden");
+    render();
+    setStatus("ĐÃ KẾT NỐI VÀ ĐỒNG BỘ", true);
+  } catch (e) {
+    password = "";
+    $("loginError").textContent = "Không đăng nhập được: " + e.message;
+  }
 }
 
-function newLesson(){
- document.getElementById("formTitle").textContent="THÊM BUỔI HỌC";
- document.getElementById("lessonId").value="";
- ["subject","teacher","place","note"].forEach(id=>document.getElementById(id).value="");
- document.getElementById("child").value=current==="ALL"?"KIWI":current;
- document.getElementById("day").value="1";
- document.getElementById("start").value="17:00";
- document.getElementById("end").value="18:30";
- document.getElementById("remind").value="30";
- document.getElementById("editor").classList.remove("hidden");
- document.getElementById("editor").scrollIntoView({behavior:"smooth"});
+async function loadData(firstLoad=false) {
+  const result = await api("GET");
+  const remote = Array.isArray(result.data) ? result.data : [];
+
+  if (firstLoad && remote.length === 0) {
+    let local = [];
+    try {
+      local = JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]");
+    } catch(e) {}
+
+    if (Array.isArray(local) && local.length > 0) {
+      if (confirm("Máy chủ chưa có lịch học. Bạn có muốn chuyển " + local.length + " lịch cũ trên thiết bị này lên máy chủ để dùng chung không?")) {
+        await api("POST", local);
+        schedules = local;
+        return;
+      }
+    }
+  }
+
+  schedules = remote;
 }
 
-function editLesson(id){
- const x=lessons.find(a=>a.id===id);
- if(!x)return;
- document.getElementById("formTitle").textContent="CHỈNH SỬA BUỔI HỌC";
- Object.keys(x).forEach(k=>{
-  const el=document.getElementById(k);
-  if(el)el.value=x[k];
- });
- document.getElementById("lessonId").value=x.id;
- document.getElementById("editor").classList.remove("hidden");
- document.getElementById("editor").scrollIntoView({behavior:"smooth"});
+async function saveData() {
+  if (busy) return;
+  busy = true;
+  setStatus("ĐANG LƯU VÀ ĐỒNG BỘ...");
+
+  try {
+    await api("POST", schedules);
+    localStorage.setItem(LOCAL_KEY, JSON.stringify(schedules));
+    setStatus("ĐÃ LƯU VÀ ĐỒNG BỘ THÀNH CÔNG", true);
+    render();
+  } catch(e) {
+    setStatus("LỖI LƯU DỮ LIỆU: " + e.message);
+    alert("Chưa lưu được lên máy chủ. Vui lòng kiểm tra kết nối và thử lại.");
+  } finally {
+    busy = false;
+  }
 }
 
-function saveLesson(){
- const id=document.getElementById("lessonId").value;
- const data={
-  id:id||String(Date.now())+Math.random().toString(16).slice(2),
-  child:document.getElementById("child").value,
-  subject:document.getElementById("subject").value.trim(),
-  day:document.getElementById("day").value,
-  start:document.getElementById("start").value,
-  end:document.getElementById("end").value,
-  teacher:document.getElementById("teacher").value.trim(),
-  place:document.getElementById("place").value.trim(),
-  note:document.getElementById("note").value.trim(),
-  remind:document.getElementById("remind").value
- };
-
- if(!data.subject||!data.start||!data.end){
-  alert("Vui lòng nhập môn học và thời gian!");
-  return;
- }
- if(data.end<=data.start){
-  alert("Giờ kết thúc phải sau giờ bắt đầu!");
-  return;
- }
-
- const index=lessons.findIndex(x=>x.id===id);
- if(index>=0)lessons[index]=data;
- else lessons.push(data);
- persist();
- closeEditor();
- alert("Đã lưu lịch học!");
+async function syncNow() {
+  if (busy) return;
+  try {
+    await loadData();
+    render();
+    setStatus("ĐÃ CẬP NHẬT DỮ LIỆU MỚI NHẤT", true);
+  } catch(e) {
+    setStatus("LỖI ĐỒNG BỘ: " + e.message);
+  }
 }
 
-function deleteLesson(id){
- if(!confirm("Bạn có chắc muốn xóa lịch học này?"))return;
- lessons=lessons.filter(x=>x.id!==id);
- persist();
+function setFilter(value) {
+  filter = value;
+  document.querySelectorAll(".tab").forEach(button => {
+    button.classList.toggle("active", button.dataset.filter === value);
+  });
+  render();
 }
 
-function closeEditor(){
- document.getElementById("editor").classList.add("hidden");
+function dayName(day) {
+  return day === "0" ? "Chủ nhật" : "Thứ " + (Number(day) + 1);
 }
 
-render();
+function render() {
+  const list = schedules
+    .filter(x => filter === "ALL" || x.child === filter)
+    .slice()
+    .sort((a,b) => Number(a.weekday)-Number(b.weekday) || (a.start||"").localeCompare(b.start||""));
+
+  if (!list.length) {
+    $("lessons").innerHTML = '<div class="empty">Chưa có lịch học. Hãy thêm lịch ở phía trên.</div>';
+    return;
+  }
+
+  $("lessons").innerHTML = list.map(x => `
+    <div class="lesson">
+      <h3>${esc(x.child)} · ${esc(x.subject)}</h3>
+      <p><b>${esc(dayName(String(x.weekday)))}</b> · ${esc(x.start)} – ${esc(x.end)}</p>
+      ${x.teacher ? `<p>Giáo viên: ${esc(x.teacher)}</p>` : ""}
+      ${x.location ? `<p>Địa điểm: ${esc(x.location)}</p>` : ""}
+      <p>Nhắc trước: ${Number(x.remind)||0} phút</p>
+      ${x.notes ? `<p>Ghi chú: ${esc(x.notes)}</p>` : ""}
+      <div class="actions">
+        <button class="secondary" onclick="editLesson('${esc(x.id)}')">SỬA</button>
+        <button class="secondary danger" onclick="deleteLesson('${esc(x.id)}')">XÓA</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+$("lessonForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const id = $("editId").value || (
+    crypto.randomUUID ? crypto.randomUUID() : String(Date.now())
+  );
+
+  const lesson = {
+    id,
+    child: $("child").value,
+    subject: $("subject").value.trim(),
+    weekday: $("weekday").value,
+    start: $("start").value,
+    end: $("end").value,
+    teacher: $("teacher").value.trim(),
+    location: $("location").value.trim(),
+    remind: Number($("remind").value),
+    notes: $("notes").value.trim()
+  };
+
+  if (lesson.start >= lesson.end) {
+    alert("Giờ kết thúc phải sau giờ bắt đầu.");
+    return;
+  }
+
+  const index = schedules.findIndex(x => x.id === id);
+  if (index >= 0) schedules[index] = lesson;
+  else schedules.push(lesson);
+
+  await saveData();
+  resetForm();
+});
+
+function editLesson(id) {
+  const x = schedules.find(item => item.id === id);
+  if (!x) return;
+
+  editing = true;
+  $("formTitle").textContent = "CHỈNH SỬA LỊCH HỌC";
+  $("editId").value = x.id;
+  $("child").value = x.child;
+  $("subject").value = x.subject || "";
+  $("weekday").value = String(x.weekday);
+  $("start").value = x.start || "";
+  $("end").value = x.end || "";
+  $("teacher").value = x.teacher || "";
+  $("location").value = x.location || "";
+  $("remind").value = String(x.remind ?? 15);
+  $("notes").value = x.notes || "";
+  $("cancelEdit").classList.remove("hidden");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+async function deleteLesson(id) {
+  if (!confirm("Bạn có chắc chắn muốn xóa lịch học này?")) return;
+  schedules = schedules.filter(x => x.id !== id);
+  await saveData();
+  resetForm();
+}
+
+function resetForm() {
+  $("lessonForm").reset();
+  $("editId").value = "";
+  $("formTitle").textContent = "THÊM LỊCH HỌC";
+  $("cancelEdit").classList.add("hidden");
+  editing = false;
+}
+
+function logout() {
+  if (!confirm("Đăng xuất khỏi ứng dụng trên thiết bị này?")) return;
+  localStorage.removeItem(PASS_KEY);
+  password = "";
+  $("main").classList.add("hidden");
+  $("login").classList.remove("hidden");
+  $("password").value = "";
+}
+
+async function startApp() {
+  const saved = localStorage.getItem(PASS_KEY);
+  if (!saved) return;
+
+  password = saved;
+  try {
+    await loadData(true);
+    $("login").classList.add("hidden");
+    $("main").classList.remove("hidden");
+    render();
+    setStatus("ĐÃ KẾT NỐI VÀ ĐỒNG BỘ", true);
+  } catch(e) {
+    password = "";
+    localStorage.removeItem(PASS_KEY);
+    $("loginError").textContent = "Vui lòng đăng nhập lại.";
+  }
+}
+
+setInterval(async () => {
+  if (!password || busy || editing || document.hidden) return;
+  try {
+    await loadData();
+    render();
+    setStatus("ĐÃ ĐỒNG BỘ · " + new Date().toLocaleTimeString("vi-VN", {timeZone:"Asia/Ho_Chi_Minh"}), true);
+  } catch(e) {
+    setStatus("CHƯA ĐỒNG BỘ ĐƯỢC: " + e.message);
+  }
+}, 15000);
+
+startApp();
 </script>
 </body>
 </html>
-
