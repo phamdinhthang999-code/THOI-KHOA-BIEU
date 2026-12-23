@@ -69,6 +69,10 @@ button{cursor:pointer}
 <div id="main" class="hidden">
 <div id="status" class="status">Đang kết nối...</div>
 
+<button class="primary" onclick="enableNotifications()">
+  🔔 BẬT THÔNG BÁO NHẮC LỊCH
+</button>
+
 <div class="tabs">
 <button class="tab active" data-filter="ALL" onclick="setFilter('ALL')">CẢ HAI</button>
 <button class="tab" data-filter="KIWI" onclick="setFilter('KIWI')">KIWI</button>
@@ -433,6 +437,25 @@ if ("serviceWorker" in navigator) {
       console.error("Lỗi đăng ký Service Worker:", error);
     }
   });
+}
+
+async function enableNotifications() {
+  if (!("Notification" in window)) {
+    alert("Thiết bị chưa hỗ trợ thông báo.");
+    return;
+  }
+
+  try {
+    const permission = await Notification.requestPermission();
+
+    if (permission === "granted") {
+      alert("ĐÃ CHO PHÉP THÔNG BÁO!");
+    } else {
+      alert("Bạn chưa cấp quyền thông báo.");
+    }
+  } catch (error) {
+    alert("Không thể bật thông báo: " + error.message);
+  }
 }
 
 startApp();
