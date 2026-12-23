@@ -1,1 +1,269 @@
 
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#101827">
+<title>THỜI KHÓA BIỂU</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:#f8fafc;font-family:Arial,sans-serif;padding:18px}
+header{display:flex;justify-content:space-between;align-items:center;margin:12px 0 22px}
+h1{font-size:25px;margin:0}
+.sub{color:#94a3b8;font-size:13px;margin-top:7px}
+.logo{font-size:35px}
+.tabs{display:flex;gap:10px;margin-bottom:18px}
+.tab{flex:1;border:1px solid #334155;background:#1e293b;color:white;padding:14px 5px;border-radius:12px;font-weight:bold}
+.tab.active{background:#2563eb;border-color:#2563eb}
+.panel{background:#1e293b;padding:16px;border-radius:16px;margin-bottom:16px}
+.panel h2{font-size:17px;margin:0 0 15px}
+.day{color:#93c5fd;font-weight:bold;margin:20px 0 10px}
+.lesson{background:#26364d;border-left:4px solid #3b82f6;padding:13px;border-radius:10px;margin-bottom:10px}
+.lesson.jerry{border-left-color:#14b8a6}
+.lesson strong{font-size:16px}
+.lesson p{font-size:13px;color:#cbd5e1;margin:7px 0;line-height:1.5}
+.actions{display:flex;gap:8px;margin-top:10px}
+button{cursor:pointer;border:0;border-radius:9px;padding:10px;color:white;background:#334155}
+.edit{background:#2563eb}
+.del{background:#991b1b}
+.add{background:#16a34a;width:100%;padding:15px;font-weight:bold;font-size:15px}
+label{display:block;font-size:13px;color:#cbd5e1;margin:12px 0 6px}
+input,select,textarea{width:100%;padding:12px;border-radius:9px;border:1px solid #475569;background:#0f172a;color:white;font-size:15px}
+textarea{min-height:65px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.save{background:#2563eb;width:100%;padding:14px;font-weight:bold;margin-top:18px}
+.cancel{width:100%;margin-top:8px}
+.empty{text-align:center;color:#94a3b8;padding:20px}
+.hidden{display:none}
+footer{text-align:center;color:#64748b;font-size:12px;margin:25px 0}
+</style>
+</head>
+<body>
+<header>
+ <div>
+  <h1>THỜI KHÓA BIỂU</h1>
+  <div class="sub">LỊCH HỌC CỦA KIWI & JERRY</div>
+ </div>
+ <div class="logo">🎓</div>
+</header>
+
+<div class="tabs">
+ <button class="tab active" onclick="choose('ALL',this)">CẢ HAI</button>
+ <button class="tab" onclick="choose('KIWI',this)">KIWI</button>
+ <button class="tab" onclick="choose('JERRY',this)">JERRY</button>
+</div>
+
+<div class="panel">
+ <h2>📅 LỊCH HỌC TRONG TUẦN</h2>
+ <div id="schedule"></div>
+</div>
+
+<button class="add" onclick="newLesson()">＋ THÊM LỊCH HỌC</button>
+
+<div class="panel hidden" id="editor" style="margin-top:18px">
+ <h2 id="formTitle">THÊM BUỔI HỌC</h2>
+ <input type="hidden" id="lessonId">
+
+ <label>Học sinh</label>
+ <select id="child">
+  <option>KIWI</option>
+  <option>JERRY</option>
+ </select>
+
+ <label>Môn học</label>
+ <input id="subject" placeholder="Ví dụ: Toán, Tiếng Anh...">
+
+ <label>Ngày học</label>
+ <select id="day">
+  <option value="1">Thứ Hai</option>
+  <option value="2">Thứ Ba</option>
+  <option value="3">Thứ Tư</option>
+  <option value="4">Thứ Năm</option>
+  <option value="5">Thứ Sáu</option>
+  <option value="6">Thứ Bảy</option>
+  <option value="0">Chủ Nhật</option>
+ </select>
+
+ <div class="grid">
+  <div>
+   <label>Giờ bắt đầu</label>
+   <input type="time" id="start" value="17:00">
+  </div>
+  <div>
+   <label>Giờ kết thúc</label>
+   <input type="time" id="end" value="18:30">
+  </div>
+ </div>
+
+ <label>👩‍🏫 Tên thầy/cô dạy</label>
+ <input id="teacher" placeholder="Ví dụ: Cô Lan">
+
+ <label>📍 Địa điểm học</label>
+ <input id="place" placeholder="Ví dụ: Trung tâm ABC">
+
+ <label>📝 Ghi chú</label>
+ <textarea id="note" placeholder="Bài tập, sách vở cần mang..."></textarea>
+
+ <label>Nhắc trước giờ học</label>
+ <select id="remind">
+  <option value="15">15 phút</option>
+  <option value="30" selected>30 phút</option>
+  <option value="60">60 phút</option>
+  <option value="0">Không nhắc</option>
+ </select>
+
+ <button class="save" onclick="saveLesson()">LƯU LỊCH HỌC</button>
+ <button class="cancel" onclick="closeEditor()">HỦY</button>
+</div>
+
+<footer>THỜI KHÓA BIỂU · FAMILY EDITION<br>Giờ Việt Nam GMT+7</footer>
+
+<script>
+const KEY="thoikhoabieu_v1";
+const days=["Chủ Nhật","Thứ Hai","Thứ Ba","Thứ Tư","Thứ Năm","Thứ Sáu","Thứ Bảy"];
+let lessons=[];
+let current="ALL";
+
+try{
+ lessons=JSON.parse(localStorage.getItem(KEY)||"[]");
+ if(!Array.isArray(lessons)) lessons=[];
+}catch(e){lessons=[];}
+
+function persist(){
+ localStorage.setItem(KEY,JSON.stringify(lessons));
+ render();
+}
+
+function choose(value,button){
+ current=value;
+ document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+ button.classList.add("active");
+ render();
+}
+
+function render(){
+ const box=document.getElementById("schedule");
+ box.innerHTML="";
+ const filtered=lessons.filter(x=>current==="ALL"||x.child===current)
+ .sort((a,b)=>Number(a.day)-Number(b.day)||a.start.localeCompare(b.start));
+
+ if(!filtered.length){
+  box.innerHTML='<div class="empty">Chưa có lịch học.<br>Nhấn THÊM LỊCH HỌC để bắt đầu.</div>';
+  return;
+ }
+
+ let last="";
+ filtered.forEach(x=>{
+  if(last!==x.day){
+   last=x.day;
+   const heading=document.createElement("div");
+   heading.className="day";
+   heading.textContent=days[Number(x.day)];
+   box.appendChild(heading);
+  }
+
+  const card=document.createElement("div");
+  card.className="lesson "+(x.child==="JERRY"?"jerry":"");
+
+  const title=document.createElement("strong");
+  title.textContent=x.child+" · "+x.subject;
+  card.appendChild(title);
+
+  const details=document.createElement("p");
+  details.textContent="⏰ "+x.start+" – "+x.end+
+   "\n👩‍🏫 "+(x.teacher||"Chưa nhập")+
+   "\n📍 "+(x.place||"Chưa nhập")+
+   "\n📝 "+(x.note||"Không có ghi chú");
+  details.style.whiteSpace="pre-line";
+  card.appendChild(details);
+
+  const actions=document.createElement("div");
+  actions.className="actions";
+  const edit=document.createElement("button");
+  edit.className="edit";
+  edit.textContent="✏️ Sửa";
+  edit.onclick=()=>editLesson(x.id);
+  const del=document.createElement("button");
+  del.className="del";
+  del.textContent="🗑 Xóa";
+  del.onclick=()=>deleteLesson(x.id);
+  actions.append(edit,del);
+  card.appendChild(actions);
+  box.appendChild(card);
+ });
+}
+
+function newLesson(){
+ document.getElementById("formTitle").textContent="THÊM BUỔI HỌC";
+ document.getElementById("lessonId").value="";
+ ["subject","teacher","place","note"].forEach(id=>document.getElementById(id).value="");
+ document.getElementById("child").value=current==="ALL"?"KIWI":current;
+ document.getElementById("day").value="1";
+ document.getElementById("start").value="17:00";
+ document.getElementById("end").value="18:30";
+ document.getElementById("remind").value="30";
+ document.getElementById("editor").classList.remove("hidden");
+ document.getElementById("editor").scrollIntoView({behavior:"smooth"});
+}
+
+function editLesson(id){
+ const x=lessons.find(a=>a.id===id);
+ if(!x)return;
+ document.getElementById("formTitle").textContent="CHỈNH SỬA BUỔI HỌC";
+ Object.keys(x).forEach(k=>{
+  const el=document.getElementById(k);
+  if(el)el.value=x[k];
+ });
+ document.getElementById("lessonId").value=x.id;
+ document.getElementById("editor").classList.remove("hidden");
+ document.getElementById("editor").scrollIntoView({behavior:"smooth"});
+}
+
+function saveLesson(){
+ const id=document.getElementById("lessonId").value;
+ const data={
+  id:id||String(Date.now())+Math.random().toString(16).slice(2),
+  child:document.getElementById("child").value,
+  subject:document.getElementById("subject").value.trim(),
+  day:document.getElementById("day").value,
+  start:document.getElementById("start").value,
+  end:document.getElementById("end").value,
+  teacher:document.getElementById("teacher").value.trim(),
+  place:document.getElementById("place").value.trim(),
+  note:document.getElementById("note").value.trim(),
+  remind:document.getElementById("remind").value
+ };
+
+ if(!data.subject||!data.start||!data.end){
+  alert("Vui lòng nhập môn học và thời gian!");
+  return;
+ }
+ if(data.end<=data.start){
+  alert("Giờ kết thúc phải sau giờ bắt đầu!");
+  return;
+ }
+
+ const index=lessons.findIndex(x=>x.id===id);
+ if(index>=0)lessons[index]=data;
+ else lessons.push(data);
+ persist();
+ closeEditor();
+ alert("Đã lưu lịch học!");
+}
+
+function deleteLesson(id){
+ if(!confirm("Bạn có chắc muốn xóa lịch học này?"))return;
+ lessons=lessons.filter(x=>x.id!==id);
+ persist();
+}
+
+function closeEditor(){
+ document.getElementById("editor").classList.add("hidden");
+}
+
+render();
+</script>
+</body>
+</html>
+
