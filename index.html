@@ -69,6 +69,9 @@ button{cursor:pointer}
 <div id="main" class="hidden">
 <div id="status" class="status">Đang kết nối...</div>
 <button class="primary" onclick="enableNotifications()">
+  <button class="primary" onclick="testPush()">
+  🧪 KIỂM TRA GỬI THÔNG BÁO
+</button>
   🔔 BẬT THÔNG BÁO NHẮC LỊCH
 </button>
 
@@ -527,7 +530,20 @@ async function enableNotifications() {
     alert("CHƯA KẾT NỐI ĐƯỢC PUSH:\n" + error.message);
   }
 }
+async function testPush() {
+  try {
+    const result = await pushApi("/test", {});
 
+    alert(
+      "KẾT QUẢ GỬI THỬ\n" +
+      "Thiết bị: " + result.devices + "\n" +
+      "Gửi thành công: " + result.sent + "\n" +
+      "Lỗi: " + (result.errors || []).join(", ")
+    );
+  } catch (e) {
+    alert("LỖI GỬI PUSH:\n" + e.message);
+  }
+}
 startApp();
 </script>
 </body>
