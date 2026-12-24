@@ -438,22 +438,93 @@ if ("serviceWorker" in navigator) {
   });
 }
 
-async function enableNotifications() {
-  if (!("Notification" in window)) {
-    alert("Thiết bị chưa hỗ trợ thông báo.");
-    return;
+
+const VAPID_PUBLIC_KEY = "BN9majdTM5NWKIzafobKNvLZV1MBWMuuFtgWTcMRj1nZETCQToMUO8W0eqXbu1GMhJhkxrofD0-tzN2ppr8euOw";
+
+function urlBase64ToUint8Array(base64String) {
+  const padding = "=".repeat((4 - base64String.length % 4) % 4);
+  const base64 = (base64String + padding)
+    .replace(/-/g, "+")
+    .replace(/_/g, "/");
+
+  const raw = atob(base64);
+  const output = new Uint8Array(raw.length);
+
+  for (let i = 0; i < raw.length; ++i) {
+    output[i] = raw.charCodeAt(i);
   }
 
+  return output;
+}
+
+async function pushApi(path, data) {
+  const response = await fetch(
+    API.replace(/\/$/, "") + path,
+    {
+      method: "POST",
+      headers: {
+        "Authorization": "Bearer " + password,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(data)
+    }
+  );
+
+  const result = await response.json();
+
+  if (!response.ok || !result.ok) {
+    throw new Error(result.error || "Lỗi kết nối Push");
+  }
+
+  return result;
+}
+
+async function enableNotifications() {
   try {
+    if (!("serviceWorker" in navigator) ||
+        !("PushManager" in window) ||
+        !("Notification" in window)) {
+      alert("Thiết bị hoặc trình duyệt chưa hỗ trợ Push.");
+      return;
+    }
+
+    if (Notification.permission === "denied") {
+      alert("Bạn cần cho phép thông báo trong phần Cài đặt iPhone.");
+      return;
+    }
+
     const permission = await Notification.requestPermission();
 
-    if (permission === "granted") {
-      alert("ĐÃ CHO PHÉP THÔNG BÁO!");
-    } else {
+    if (permission !== "granted") {
       alert("Bạn chưa cấp quyền thông báo.");
+      return;
     }
+
+    const registration = await navigator.serviceWorker.ready;
+
+    let subscription = await registration.pushManager.getSubscription();
+
+    if (!subscription) {
+      subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey:
+          urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+      });
+    }
+
+    const result = await pushApi(
+      "/subscribe",
+      subscription.toJSON()
+    );
+
+    alert(
+      "ĐĂNG KÝ PUSH THÀNH CÔNG!\n" +
+      "Số thiết bị đã đăng ký: " + result.devices
+    );
+
   } catch (error) {
-    alert("Không thể bật thông báo: " + error.message);
+    console.error("Lỗi đăng ký Push:", error);
+    alert("CHƯA KẾT NỐI ĐƯỢC PUSH:\n" + error.message);
   }
 }
 
